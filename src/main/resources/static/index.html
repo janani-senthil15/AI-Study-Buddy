@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Buddy</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2ff;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+        .container {
+            background: white;
+            width: 650px;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        h1 { color: #4f46e5; text-align: center; }
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        input { width: 75%; padding: 12px; }
+        button {
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .user { color: blue; }
+        .ai { color: green; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AI Study Buddy 📚</h1>
+    <p>Your personal AI learning assistant!</p>
+    <div id="chat"></div>
+    <input id="message" placeholder="Ask your question..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+<script>
+async function sendMessage() {
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const question = document.createElement("p");
+    question.className = "user";
+    question.textContent = "You: " + message;
+    chat.appendChild(question);
+    input.value = "";
+
+    const loading = document.createElement("p");
+    loading.textContent = "AI is thinking...";
+    chat.appendChild(loading);
+
+    try {
+        const response = await fetch("/chat?message=" + encodeURIComponent(message));
+        if (!response.ok) throw new Error("Server error");
+
+        const answer = await response.text();
+        loading.remove();
+
+        const reply = document.createElement("p");
+        reply.className = "ai";
+        reply.textContent = "AI Study Buddy: " + answer;
+        chat.appendChild(reply);
+    } catch (error) {
+        loading.textContent = "Unable to connect. Please try again.";
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
